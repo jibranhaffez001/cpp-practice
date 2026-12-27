@@ -1,95 +1,109 @@
+
 #include <iostream>
 #include <vector>
-#include <algorithm>
 using namespace std;
 
-class DSU {
-public:
-    vector<int> parent, size;
+void dfs(int node, vector<vector<int>>& adj,vector<bool>& visited) {
 
-    DSU(int n) {
-        parent.resize(n);
-        size.resize(n, 1);
+    visited[node] = true;
 
-        for (int i = 0; i < n; i++) {
-            parent[i] = i;
+    for (int i = 0; i < adj.size(); i++) {
+
+        if (adj[node][i] == 1 && !visited[i]) {
+            dfs(i, adj, visited);
+        }
+    }
+}
+
+int findCircleNum(vector<vector<int>>& adj) {
+
+    int n = adj.size();
+
+    vector<bool> visited(n, false);
+
+    int provinces = 0;
+
+    for (int i = 0; i < n; i++) {
+
+        if (!visited[i]) {
+
+            provinces++;
+
+            dfs(i, adj, visited);
         }
     }
 
-    int find(int x) {
-        if (parent[x] == x)
-            return x;
-
-        return parent[x] = find(parent[x]);
-    }
-
-    void unite(int a, int b) {
-        a = find(a);
-        b = find(b);
-
-        if (a == b)
-            return;
-
-        if (size[a] < size[b])
-            swap(a, b);
-
-        parent[b] = a;
-        size[a] += size[b];
-    }
-};
-
-class Edge {
-public:
-    int u, v, wt;
-
-    Edge(int a, int b, int w) {
-        u = a;
-        v = b;
-        wt = w;
-    }
-};
+    return provinces;
+}
 
 int main() {
 
-    int V = 4;
+    vector<vector<int>> adj = {
+        {1, 1, 0},
+        {1, 1, 0},
+        {0, 0, 1}
+    };
 
-    vector<Edge> edges;
+    cout << "Number of Provinces: "
+         << findCircleNum(adj);
 
-    edges.push_back(Edge(0, 1, 10));
-    edges.push_back(Edge(0, 2, 6));
-    edges.push_back(Edge(0, 3, 5));
-    edges.push_back(Edge(1, 3, 15));
-    edges.push_back(Edge(2, 3, 4));
+    return 0;
+}
 
-    sort(edges.begin(), edges.end(),
-        [](Edge a, Edge b) {
-            return a.wt < b.wt;
-        });
 
-    DSU dsu(V);
 
-    int totalWeight = 0;
 
-    cout << "Edges in Minimum Spanning Tree:\n";
+#include <iostream>
+#include <vector>
+#include <queue>
+using namespace std;
 
-    for (auto edge : edges) {
+int main() {
 
-        int u = edge.u;
-        int v = edge.v;
-        int wt = edge.wt;
+    int n = 5;
 
-        if (dsu.find(u) != dsu.find(v)) {
+    vector<vector<int>> adj = {
+        {1,1,0,0,0},
+        {1,1,0,0,0},
+        {0,0,1,1,0},
+        {0,0,1,1,0},
+        {0,0,0,0,1}
+    };
 
-            dsu.unite(u, v);
+    vector<int> visited(n, 0);
 
-            cout << u << " - " << v
-                 << " : " << wt << endl;
+    int count = 0;
 
-            totalWeight += wt;
+    for (int i = 0; i < n; i++) {
+
+        if (visited[i] == 0) {
+
+            count++;
+
+            queue<int> q;
+
+            q.push(i);
+            visited[i] = 1;
+
+            while (!q.empty()) {
+
+                int node = q.front();
+                q.pop();
+
+                for (int j = 0; j < n; j++) {
+
+                    if (adj[node][j] == 1 &&
+                        visited[j] == 0) {
+
+                        visited[j] = 1;
+                        q.push(j);
+                    }
+                }
+            }
         }
     }
 
-    cout << "Minimum Cost = " << totalWeight;
+    cout << "Number of Provinces: " << count;
 
     return 0;
 }
